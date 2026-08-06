@@ -112,7 +112,7 @@ export function SignupForm() {
       {successMessage ? (
         
 
-<SignupSuccess email ={email}/>
+<SignupSuccess email ={email} type="signup"/>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           {/* Server Error */}

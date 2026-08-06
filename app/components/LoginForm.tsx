@@ -89,7 +89,7 @@ export function LoginForm() {
   return (
     <div className="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm">
       {serverError === 'Your email not confirmed, please get verification link and reset now.' && (
-        <SignupSuccess email={email} />
+        <SignupSuccess email={email} type={'login'} />
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">

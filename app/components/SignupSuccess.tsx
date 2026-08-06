@@ -1,9 +1,15 @@
 'use client';
+
 import { useState } from 'react';
-import { Mail } from 'lucide-react';
+import { Mail, AlertCircle, User } from 'lucide-react';
 import { resendVerificationAction } from '@/app/actions/resend-verification';
 
-export function SignupSuccess({ email }: { email: string }) {
+interface SignupSuccessProps {
+  email: string;
+  type?: 'signup' | 'login';
+}
+
+export function SignupSuccess({ email, type = 'signup' }: SignupSuccessProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -24,20 +30,55 @@ export function SignupSuccess({ email }: { email: string }) {
     setIsLoading(false);
   };
 
+  const getContent = () => {
+    switch (type) {
+      case 'login':
+        return {
+          icon: <AlertCircle className="h-8 w-8 text-yellow-600" />,
+          bgColor: 'bg-yellow-500/10 border-yellow-500/20',
+          titleColor: 'text-yellow-700',
+          textColor: 'text-yellow-600',
+          title: 'Email Not Verified',
+          description: (
+            <>
+              Your email <strong>{email}</strong> is not verified yet.
+              Please check your inbox for the verification link or request a new one below.
+            </>
+          ),
+        };
+
+      default: 
+        return {
+          icon: <Mail className="h-8 w-8 text-green-600" />,
+          bgColor: 'bg-green-500/10 border-green-500/20',
+          titleColor: 'text-green-700',
+          textColor: 'text-green-600',
+          title: 'Check Your Email',
+          description: (
+            <>
+              We've sent a verification link to <strong>{email}</strong>.
+              Please check your inbox and click the link to continue.
+            </>
+          ),
+        };
+    }
+  };
+
+  const content = getContent();
+
   return (
     <div className="space-y-4">
-      <div className="rounded-lg bg-green-500/10 border border-green-500/20 p-6 text-center">
+      <div className={`rounded-lg border ${content.bgColor} p-6 text-center`}>
         <div className="flex justify-center mb-4">
-          <div className="rounded-full bg-green-500/20 p-3">
-            <Mail className="h-8 w-8 text-green-600" />
+          <div className={`rounded-full p-3 ${content.bgColor}`}>
+            {content.icon}
           </div>
         </div>
-        <h3 className="text-lg font-semibold text-green-700 mb-1">
-          Check Your Email
+        <h3 className={`text-lg font-semibold ${content.titleColor} mb-1`}>
+          {content.title}
         </h3>
-        <p className="text-sm text-green-600 max-w-sm mx-auto">
-          We've sent a verification link to <strong>{email}</strong>.
-          Please check your inbox and click the link to continue.
+        <p className={`text-sm ${content.textColor} max-w-sm mx-auto`}>
+          {content.description}
         </p>
       </div>
 
