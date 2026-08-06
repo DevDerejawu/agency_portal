@@ -1,24 +1,35 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { loginSchema, LoginFormData } from '@/app/lib/schemas/auth';
 import { loginAction } from '@/app/actions/login';
 import { Button } from '@/app/components/ui/Button';
 import { Input } from '@/app/components/ui/Input';
 import { SignupSuccess } from './SignupSuccess';
 import { useAuth } from '@/app/hooks/useAuth';
+import toast from 'react-hot-toast';
+import { resumeToPipeableStream } from 'react-dom/server';
 
 export function LoginForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [email, setEmail] = useState('');
-  const {user} = useAuth()
+  const { user } = useAuth();
+
+  // ✅ Redirect in useEffect 
+  useEffect(() => {
+    if (user) {
+      router.replace('/dashboard');
+    }
+  }, [user, router]);
+
+
   const {
     register,
     handleSubmit,
@@ -32,13 +43,6 @@ export function LoginForm() {
     },
   });
 
-  if (user) {
-    router.replace('/dashboard');
-    return;
-    
-  }
-
-  // Clear server error when user starts typing
   const handleFieldChange = () => {
     if (serverError) {
       setServerError(null);
@@ -53,7 +57,6 @@ export function LoginForm() {
       const result = await loginAction(data);
 
       if (result?.error) {
-        // Check if it's a field error
         if (result.fieldErrors) {
           Object.entries(result.fieldErrors).forEach(([field, messages]) => {
             if (messages && messages.length > 0) {
@@ -67,38 +70,35 @@ export function LoginForm() {
         }
 
         setServerError(result.error);
+        toast.error(result.error);
         return;
       }
-
       router.push('/dashboard');
+      toast.success(result?.message? result.message: "Logged in successfully");
 
     } catch (error) {
       setServerError('Network error. Please check your connection and try again.');
+      
+    }finally{
+      setTimeout(() => {
+        setServerError(null);
+      }, 4000);
     }
   };
 
   return (
     <div className="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm">
-     {/* Verification Success */}
-      
-      
-
-      {/* Email Not Confirmed */}
-      {serverError==='Your email not confirmed, please get verifcation link and reset now.' && (
+      {serverError === 'Your email not confirmed, please get verification link and reset now.' && (
         <SignupSuccess email={email} />
       )}
 
-      
-     
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-        {/* Server Error */}
         {serverError && (
           <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-3">
             <p className="text-sm text-destructive">{serverError}</p>
           </div>
         )}
 
-        {/* Email */}
         <div onChange={handleFieldChange}>
           <Input
             label="Email Address"
@@ -109,7 +109,6 @@ export function LoginForm() {
           />
         </div>
 
-        {/* Password */}
         <div className="relative" onChange={handleFieldChange}>
           <Input
             label="Password"
@@ -128,7 +127,6 @@ export function LoginForm() {
           </button>
         </div>
 
-        {/* Forgot Password Link */}
         <div className="flex justify-end">
           <Link
             href="/forgot-password"
@@ -138,7 +136,6 @@ export function LoginForm() {
           </Link>
         </div>
 
-        {/* Submit */}
         <Button
           type="submit"
           variant="primary"
@@ -157,7 +154,6 @@ export function LoginForm() {
           )}
         </Button>
 
-        {/* Signup Link */}
         <p className="text-center text-sm text-muted-foreground">
           Don't have an account?{' '}
           <Link href="/signup" className="text-primary hover:underline font-medium">

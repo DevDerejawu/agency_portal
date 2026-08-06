@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Toaster } from 'react-hot-toast';
 import "./globals.css";
 import { AuthProvider } from "./providers/AuthProvider";
 import { createClient } from "./lib/supabase/server";
@@ -61,7 +62,7 @@ export default async function RootLayout({
         <AuthProvider user={user} count={Math.max(sitesLaunched, 20)}>
 
           {children}
-
+          <Toaster position="top-right"/>
           <FloatingContactButton /> 
         </AuthProvider>
       </body>

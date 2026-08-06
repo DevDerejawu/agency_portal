@@ -1,10 +1,12 @@
-'use server'
+'use server';
+
 import { loginSchema, LoginFormData } from '@/app/lib/schemas/auth';
 import { createClient } from '../lib/supabase/action';
-import { redirect } from 'next/navigation';
+
 export type LoginActionState = {
   success?: boolean;
   error?: string;
+  user?: any;
   fieldErrors?: {
     email?: string[];
     password?: string[];
@@ -12,9 +14,11 @@ export type LoginActionState = {
   };
   message?: string;
 };
-export async function loginAction(data: LoginFormData): Promise<LoginActionState> {
+
+export async function loginAction(data1: LoginFormData): Promise<LoginActionState> {
   // Validate with Zod using safeParse
-  const validationResult = loginSchema.safeParse(data);
+  const validationResult = loginSchema.safeParse(data1);
+
   // Handle validation errors
   if (!validationResult.success) {
     const fieldErrors: LoginActionState['fieldErrors'] = {};
@@ -37,42 +41,35 @@ export async function loginAction(data: LoginFormData): Promise<LoginActionState
   // Get validated data
   const validated = validationResult.data;
 
-  try {
-    // Create Supabase client
-    const supabase = await createClient();
+  // Create Supabase client
+  const supabase = await createClient();
 
-    // Sign in
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: validated.email,
-      password: validated.password,
-    });
+  // Sign in
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: validated.email,
+    password: validated.password,
+  });
 
-    if (error) {
-      // Handle specific Supabase errors
-      if (error.message.includes('Invalid login credentials')) {
-        return {
-          error: 'Invalid email or password. Please try again.',
-        };
-      }
-      
-      if (error.message.includes('Email not confirmed')) {
-        return {
-          error: 'Your email not confirmed, please get verifcation link and reset now.',
-        };
-      }
-
+  if (error) {
+    if (error.message.includes('Invalid login credentials')) {
       return {
-        error: error.message || 'Something went wrong. Please try again.',
+        error: 'Invalid email or password. Please try again.',
       };
     }
 
-    // Success - redirect to dashboard
-    redirect('/dashboard');
+    if (error.message.includes('Email not confirmed')) {
+      return {
+        error: 'Your email not confirmed, please get verification link and reset now.',
+      };
+    }
 
-  } catch (error) {
-    console.error('Login error:', error);
     return {
-      error: 'An unexpected error occurred. Please try again.',
+      error: error.message || 'Something went wrong. Please try again.',
     };
   }
+
+  return {
+    success: true,
+    message:`You have logged in, ${data.user.user_metadata.first_name? data.user.user_metadata.first_name:""} successfully.`
+  };
 }

@@ -19,6 +19,7 @@ import { Badge } from '@/app/components/ui/Badge';
 import { Card,  CardContent } from '@/app/components/ui/Card';
 import { cn } from '@/app/lib/utils';
 import { uploadPaymentProofAction } from '@/app/actions/upload-payment-proof';
+import toast from 'react-hot-toast';
 
 
 interface Order {
@@ -113,12 +114,14 @@ export function DashboardClient({ initialOrders, userEmail }: DashboardClientPro
 
       if (result.error) {
         setUploadError(result.error);
+        toast.error(result.error);
         setUploadingOrderId(null);
         setUploadingPaymentType(null);
         return;
       }
 
       setUploadSuccess(`${paymentType}% payment proof uploaded successfully!`);
+      toast.success(`${paymentType}% payment proof uploaded successfully!`);
       
       // Update local state
       setOrders(prevOrders =>

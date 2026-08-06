@@ -10,6 +10,7 @@ import { createClient } from '@/app/lib/supabase/client';
 import { Button } from '@/app/components/ui/Button';
 import { Input } from '@/app/components/ui/Input';
 import { resetPasswordAction } from '../actions/reset-password';
+import toast from 'react-hot-toast';
 
 // Password validation schema for reset
 const resetPasswordSchema = z.object({
@@ -94,12 +95,14 @@ useEffect(() => {
       });
 
       if (error) {
-        setServerError(error.message || 'Something went wrong. Please try again.');
+        toast.error(error.message);
+        setServerError(error.message);
         return;
       }
 
       // Success
       setSuccessMessage('Your password has been reset successfully!');
+      toast.success('Your password has been reset successfully!');
       
       // Redirect to dashboard after delay
       setTimeout(() => {
@@ -108,6 +111,10 @@ useEffect(() => {
 
     } catch (error) {
       setServerError('Network error. Please check your connection and try again.');
+    }finally{
+      setTimeout(() => {
+        setServerError(null);
+      }, 4000);
     }
   };
 

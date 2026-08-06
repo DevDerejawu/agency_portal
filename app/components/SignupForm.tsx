@@ -13,6 +13,7 @@ import { Checkbox } from '@/app/components/ui/Checkbox';
 import { Select } from '@/app/components/ui/Select';
 import { SignupSuccess } from './SignupSuccess';
 import { useAuth } from '@/app/hooks/useAuth';
+import toast from 'react-hot-toast';
 
 
 
@@ -87,6 +88,7 @@ export function SignupForm() {
 
         // General server error
         setServerError(result.error);
+        toast.error(result.error);
         return;
       }
 
@@ -94,9 +96,14 @@ export function SignupForm() {
       setSuccessMessage(
         result.message || 'Account created! Please check your email to verify your account.'
       );
+      toast.success(
+        result.message || 'Account created! Please check your email to verify your account.'
+      );  
       
     } catch (error) {
       setServerError('Network error. Please check your connection and try again.');
+    }finally{
+      setServerError(null);
     }
   };
 

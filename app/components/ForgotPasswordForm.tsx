@@ -10,6 +10,8 @@ import { Button } from '@/app/components/ui/Button';
 import { Input } from '@/app/components/ui/Input';
 import { useAuth } from '../hooks/useAuth';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+import { set } from 'zod/v4';
 
 export function ForgotPasswordForm() {
   const [serverError, setServerError] = useState<string | null>(null);
@@ -62,16 +64,23 @@ if(user) {
 
         // General server error
         setServerError(result.error);
+        toast.error(result.error);
         return;
       }
 
       // Success
       if (result?.success && result?.message) {
         setSuccessMessage(result.message);
+        toast.success(result.message);
+        return;
       }
 
     } catch (error) {
       setServerError('Network error. Please check your connection and try again.');
+    }finally {
+      setTimeout(() => {
+        setServerError(null);
+      }, 4000);
     }
   };
 

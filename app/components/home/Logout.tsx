@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { LogOut, Loader2 } from 'lucide-react';
 import { Button } from '@/app/components/ui/Button';
 import { logoutAction } from '@/app/actions/logout';
+import toast from 'react-hot-toast';
+import { set } from 'zod/v4';
 
 export function LogoutButton() {
   const router = useRouter();
@@ -20,15 +22,22 @@ export function LogoutButton() {
       
       if (result?.error) {
         setError(result.error);
+        toast.error(result.error);
         setIsLoading(false);
+
         return;
       }
 
+      toast.success('You have been logged out successfully.');
       router.push('/');
       
     } catch (error) {
       setError('Failed to log out. Please try again.');
+    }finally {
       setIsLoading(false);
+      setTimeout(() => {
+        setError(null);
+      }, 3000);
     }
   };
 
