@@ -17,6 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  verification: {
+    google: "o7CpBX2V1nLLVrgfDQUNm0aQf-tFqZia_ZHYYnh9W3I" 
+  },
   title: {
     default: 'AgencyPortal - Websites for Freelancers & Agencies',
     template: '%s | AgencyPortal',
