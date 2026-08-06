@@ -79,10 +79,6 @@ export function LoginForm() {
     } catch (error) {
       setServerError('Network error. Please check your connection and try again.');
       
-    }finally{
-      setTimeout(() => {
-        setServerError(null);
-      }, 4000);
     }
   };
 
